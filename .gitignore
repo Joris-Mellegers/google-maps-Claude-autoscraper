@@ -15,5 +15,8 @@ data/tracking/*
 data/raw/.pending_review.json
 data/raw/.removal_response.txt
 
+# Private planning docs
+SALES_PIPELINE.md
+
 # Env / secrets
 .env
