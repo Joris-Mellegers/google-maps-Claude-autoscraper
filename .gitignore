@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+*.pyo
+
+# Scraped data — personal, not committed; directories kept via .gitkeep
+data/raw/*.csv
+data/raw/processed/*
+!data/raw/processed/.gitkeep
+data/output/*
+!data/output/.gitkeep
+data/tracking/*
+!data/tracking/.gitkeep
+
+# Runtime temp files
+data/raw/.pending_review.json
+data/raw/.removal_response.txt
+
+# Env / secrets
+.env
