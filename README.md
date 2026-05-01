@@ -2,12 +2,13 @@
 
 Google Maps lead scraper for Dutch niches. Searches Google Maps by niche + area, uses the **Instant Data Scraper** Chrome extension to capture all results, then merges them into a cumulative, deduplicated CSV per province — sorted by review count ascending (least reviews = least competition).
 
-Designed to be run with **Claude Code** via the `/autoscrape` skill.
+**Requires [Claude Code](https://claude.com/claude-code).** This project is a skill for the Claude Code CLI agent — Claude reads the scraped business list, decides which rows are off-niche, and drives the full scrape → filter → process → track loop. Running the Python scripts directly without an AI agent is possible but leaves you to manually inspect every result.
 
 ---
 
 ## Requirements
 
+- **Claude Code** — the CLI agent that runs the workflow
 - Windows (paths use `%LOCALAPPDATA%`)
 - Python 3.10+
 - Google Chrome with the [Instant Data Scraper](https://chrome.google.com/webstore/detail/instant-data-scraper/ofaokhiedipichpaobibbnahnkdoiiah) extension installed
@@ -35,7 +36,7 @@ Install [Instant Data Scraper](https://chrome.google.com/webstore/detail/instant
 mkdir -p data/raw/processed data/output data/tracking
 ```
 
-**3. (Optional) Install the Claude Code skill**
+**3. Install the Claude Code skill**
 
 Copy the skill to your Claude Code skills folder so you can run `/autoscrape` from Claude Code:
 
@@ -43,13 +44,11 @@ Copy the skill to your Claude Code skills folder so you can run `/autoscrape` fr
 copy .claude\skills\autoscrape\SKILL.md %USERPROFILE%\.claude\skills\autoscrape\SKILL.md
 ```
 
-Then open `.claude\skills\autoscrape\SKILL.md` and replace `<path-to-your-autoscrape-clone>` with the actual path to this repo.
+Then open `%USERPROFILE%\.claude\skills\autoscrape\SKILL.md` and replace `<path-to-your-autoscrape-clone>` with the actual path to this repo.
 
 ---
 
 ## Usage
-
-### With Claude Code (recommended)
 
 Open this folder in Claude Code and run:
 
@@ -57,23 +56,13 @@ Open this folder in Claude Code and run:
 /autoscrape loodgieters noord-holland
 ```
 
-Claude handles the full flow: opens Chrome, scrolls results, filters irrelevant rows, downloads the CSV, processes it, and updates tracking.
+Or to auto-pick the next N unscraped cities from the coverage list:
 
-### Manual
-
-```bash
-# 1. Scrape a city
-python browser.py --niche loodgieters --area Amsterdam
-
-# 2. When prompted, write row indices to remove (or "none" to keep all):
-echo "none" > data/raw/.removal_response.txt
-
-# 3. Process the downloaded CSV into the cumulative output
-python processor.py --province noord-holland --niche loodgieters
-
-# 4. Record the area as scraped
-python -c "import tracker; tracker.record('noord-holland', 'loodgieters', 'Amsterdam', <total>)"
 ```
+/autoscrape zuid-holland volgende 3
+```
+
+Claude handles the full flow: opens Chrome, scrolls results, filters irrelevant rows by name/category, downloads the CSV, processes it, and updates tracking.
 
 ---
 
@@ -105,7 +94,6 @@ autoscrape/
 ├── browser.py          # Playwright + Instant Data Scraper controller
 ├── processor.py        # CSV merge, dedup, sort
 ├── tracker.py          # JSON area-tracking
-├── SALES_PIPELINE.md   # Plan for enrichment, prioritization, calling, follow-up
 ├── .claude/
 │   └── skills/
 │       └── autoscrape/ # Claude Code /autoscrape skill
